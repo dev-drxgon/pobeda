@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Служебная панель — УК «Победа»</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+    <header class="site-header">
+        <div class="topline">
+            <div class="container topline-inner">
+                <span>Служебный раздел</span>
+                <a href="/">На сайт</a>
+            </div>
+        </div>
+
+        <div class="container brand-row">
+            <a class="brand" href="/">
+                <span class="brand-mark">П</span>
+                <span>
+                    <b>УК «ПОБЕДА»</b>
+                    <small>Панель управления</small>
+                </span>
+            </a>
+            <div class="header-contact">
+                <b>Администрирование</b>
+                <small>Доступ для сотрудников</small>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="page-hero">
+            <div class="container">
+                <div class="eyebrow">Система управления сайтом</div>
+                <h1>Служебная панель</h1>
+                <p>Управление новостями, документами, адресами домов, лицевыми счетами и обращениями жителей.</p>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="container">
+                <div id="adminLogin" class="contact-form admin-login">
+                    <h2>Вход для сотрудников</h2>
+                    <form id="loginForm">
+                        <label>
+                            E-mail
+                            <input type="email" name="email" required autocomplete="username">
+                        </label>
+                        <label>
+                            Пароль
+                            <input type="password" name="password" required autocomplete="current-password">
+                        </label>
+                        <button class="button button-primary">Войти</button>
+                        <p id="loginStatus" class="form-status" role="status"></p>
+                    </form>
+                </div>
+
+                <div id="adminApp" hidden>
+                    <div class="admin-toolbar">
+                        <div>
+                            <strong id="staffName">Сотрудник</strong>
+                            <p id="staffRole" class="form-status">Служебная учётная запись</p>
+                        </div>
+                        <div class="admin-toolbar-actions">
+                            <a class="button button-outline" href="/">На сайт</a>
+                            <button id="logout" class="button button-outline" type="button">Выйти</button>
+                        </div>
+                    </div>
+
+                    <nav class="admin-tabs" aria-label="Разделы служебной панели">
+                        <button class="admin-tab is-active" type="button" data-tab-target="overviewPanel">Обзор</button>
+                        <button class="admin-tab" type="button" data-tab-target="newsPanel">Новости</button>
+                        <button class="admin-tab" type="button" data-tab-target="documentsPanel">Документы</button>
+                        <button class="admin-tab" type="button" data-tab-target="housesPanel">Дома</button>
+                        <button class="admin-tab" type="button" data-tab-target="accountsPanel">Лицевые счета</button>
+                        <button class="admin-tab" type="button" data-tab-target="messagesPanel">Обращения</button>
+                    </nav>
+
+                    <section id="overviewPanel" class="admin-panel" data-admin-panel>
+                        <div class="section-heading">
+                            <div>
+                                <div class="eyebrow">Главная</div>
+                                <h2>Сводка по сайту</h2>
+                            </div>
+                        </div>
+                        <div class="info-grid" id="stats"></div>
+                        <p class="admin-hint">
+                            Для перехода между задачами используйте вкладки выше.
+                        </p>
+                    </section>
+
+                    <section id="newsPanel" class="admin-panel" data-admin-panel hidden>
+                        <div class="section-heading">
+                            <div>
+                                <div class="eyebrow">Контент сайта</div>
+                                <h2>Новости</h2>
+                            </div>
+                        </div>
+
+                        <div class="contact-form admin-form-card">
+                            <h3>Добавить новость</h3>
+                            <form id="newsForm">
+                                <label>
+                                    Заголовок
+                                    <input name="title" maxlength="255" required>
+                                </label>
+                                <label>
+                                    Краткое описание
+                                    <textarea name="excerpt" rows="2"></textarea>
+                                </label>
+                                <label>
+                                    Полный текст
+                                    <textarea name="body" rows="5"></textarea>
+                                </label>
+                                <label class="check-label">
+                                    <input type="checkbox" name="published">
+                                    Опубликовать сразу
+                                </label>
+                                <button class="button button-primary">Сохранить новость</button>
+                                <p id="newsStatus" class="form-status" role="status"></p>
+                            </form>
+                        </div>
+
+                        <h3 class="admin-subheading">Сохранённые новости и черновики</h3>
+                        <div id="newsList" class="admin-list"></div>
+                    </section>
+
+                    <section id="documentsPanel" class="admin-panel" data-admin-panel hidden>
+                        <div class="section-heading">
+                            <div>
+                                <div class="eyebrow">Публикации и отчётность</div>
+                                <h2>Документы</h2>
+                            </div>
+                        </div>
+
+                        <div class="contact-form admin-form-card">
+                            <h3>Добавить документ</h3>
+                            <p>
+                                Укажите ссылку на PDF или другой файл. Это может быть ссылка на файл в хранилище
+                                или путь к файлу на этом сайте.
+                            </p>
+                            <form id="documentForm">
+                                <label>
+                                    Название документа
+                                    <input name="title" maxlength="255" required>
+                                </label>
+                                <label>
+                                    Категория
+                                    <select name="category" required>
+                                        <option value="">Выберите категорию</option>
+                                        <option value="Уставные документы">Уставные документы</option>
+                                        <option value="Лицензии">Лицензии</option>
+                                        <option value="Отчётность">Отчётность</option>
+                                        <option value="Тарифы">Тарифы</option>
+                                        <option value="Капитальный ремонт">Капитальный ремонт</option>
+                                        <option value="Прочее">Прочее</option>
+                                    </select>
+                                </label>
+                                <label>
+                                    Ссылка на файл
+                                    <input name="fileUrl" type="text" inputmode="url" maxlength="500" placeholder="https://... или /documents/file.pdf">
+                                </label>
+                                <label>
+                                    Дата документа
+                                    <input name="publishedAt" type="date">
+                                </label>
+                                <label class="check-label">
+                                    <input type="checkbox" name="isPublic" checked>
+                                    Опубликовать на сайте
+                                </label>
+                                <button class="button button-primary">Сохранить документ</button>
+                                <p id="documentStatus" class="form-status" role="status"></p>
+                            </form>
+                        </div>
+
+                        <h3 class="admin-subheading">Документы и скрытые записи</h3>
+                        <div id="documentList" class="admin-list"></div>
+                    </section>
+
+                    <section id="housesPanel" class="admin-panel" data-admin-panel hidden>
+                        <div class="section-heading">
+                            <div>
+                                <div class="eyebrow">Жилищный фонд</div>
+                                <h2>Дома в управлении</h2>
+                            </div>
+                        </div>
+
+                        <div class="contact-form admin-form-card">
+                            <h3>Добавить дом</h3>
+                            <form id="houseForm">
+                                <label>
+                                    Адрес
+                                    <input name="address" required maxlength="255">
+                                </label>
+                                <label>
+                                    Описание
+                                    <input name="description" maxlength="2000">
+                                </label>
+                                <button class="button button-primary">Добавить адрес</button>
+                                <p id="houseStatus" class="form-status" role="status"></p>
+                            </form>
+                        </div>
+
+                        <h3 class="admin-subheading">Список домов</h3>
+                        <div id="houseList" class="admin-list"></div>
+                    </section>
+
+                    <section id="accountsPanel" class="admin-panel" data-admin-panel hidden>
+                        <div class="section-heading">
+                            <div>
+                                <div class="eyebrow">Личный кабинет</div>
+                                <h2>Лицевые счета</h2>
+                            </div>
+                        </div>
+
+                        <div class="contact-form admin-form-card">
+                            <h3>Привязать лицевой счёт</h3>
+                            <p>
+                                Пользователь должен предварительно зарегистрироваться. Вносите только проверенные данные
+                                из официальной системы УК.
+                            </p>
+                            <form id="accountForm">
+                                <label>
+                                    E-mail пользователя
+                                    <input type="email" name="email" required>
+                                </label>
+                                <label>
+                                    Номер лицевого счёта
+                                    <input name="accountNumber" maxlength="32" required>
+                                </label>
+                                <label>
+                                    Адрес
+                                    <select name="address" id="accountAddress" required>
+                                        <option value="">Загрузка адресов…</option>
+                                    </select>
+                                </label>
+                                <label>
+                                    Площадь, м²
+                                    <input type="number" name="area" min="0.01" step="0.01">
+                                </label>
+                                <button class="button button-primary">Привязать счёт</button>
+                                <p id="accountStatus" class="form-status" role="status"></p>
+                            </form>
+                        </div>
+
+                        <h3 class="admin-subheading">Привязанные лицевые счета</h3>
+                        <div id="accountList" class="admin-list"></div>
+                    </section>
+
+                    <section id="messagesPanel" class="admin-panel" data-admin-panel hidden>
+                        <div class="section-heading">
+                            <div>
+                                <div class="eyebrow">Обратная связь</div>
+                                <h2>Обращения жителей</h2>
+                            </div>
+                        </div>
+                        <div id="messageList" class="admin-list"></div>
+                    </section>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <a class="brand brand-footer" href="/">
+                <span class="brand-mark">
+                    П
+                </span>
+                <span>
+                    <b>
+                        УК «ПОБЕДА»
+                    </b>
+                    <small>
+                        Управляющая компания
+                    </small>
+                </span>
+            </a>
+            <p>
+                © 2016–2026 ООО «Управляющая компания „Победа“»
+                <br />
+                <small>
+                    Новая информационная версия сайта.
+                </small>
+            </p>
+            <a href="https://www.pobeda-perm.ru/" rel="noopener" target="_blank">
+                Оригинальный сайт ↗
+            </a>
+        </div>
+    </footer>
+    <script src="/js/main.js"></script>
+    <script src="/js/admin.js" defer></script>
+</body>
+
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <meta content="Поиск по информации, новостям, документам и домам управляющей компании «Победа»."
+        name="description" />
+    <title>Поиск по сайту — УК «Победа»</title>
+    <link href="/css/style.css" rel="stylesheet" />
+</head>
+
+<body>
+    <header class="site-header">
+        <div class="topline">
+            <div class="container topline-inner">
+                <span>
+                    г. Пермь · Управление многоквартирными домами
+                </span>
+                <a href="/#contacts">
+                    Контакты
+                </a>
+            </div>
+        </div>
+        <div class="container brand-row">
+            <a aria-label="На главную" class="brand" href="/">
+                <span class="brand-mark">
+                    П
+                </span>
+                <span>
+                    <b>
+                        УК «ПОБЕДА»
+                    </b>
+                    <small>
+                        Управляющая компания
+                    </small>
+                </span>
+            </a>
+            <div class="header-contact">
+                <b>
+                    203-35-03
+                </b>
+                <small>
+                    Приёмная · Пермь
+                </small>
+            </div>
+            <a class="login-link" href="/account.html">
+                Личный кабинет
+            </a>
+        </div>
+        <nav class="main-nav">
+            <div class="container nav-inner">
+                <button aria-label="Открыть меню" class="menu-toggle" id="menuToggle">
+                    ☰
+                </button>
+                <div class="nav-links" id="navLinks">
+                    <a href="/#about">
+                        О нас
+                    </a>
+                    <a href="/#reporting">
+                        Отчётность
+                    </a>
+                    <a href="/#news">
+                        Новости
+                    </a>
+                    <a href="/#information">
+                        Информация
+                    </a>
+                    <a href="/#houses">
+                        Дома в управлении
+                    </a>
+                    <a href="/#contacts">
+                        Контакты
+                    </a>
+                </div>
+                <form action="/search.html" class="search" method="get">
+                    <input aria-label="Поиск по сайту" name="q" placeholder="Поиск по сайту" type="search" required
+                        minlength="2" />
+                    <button aria-label="Искать">
+                        ⌕
+                    </button>
+                </form>
+            </div>
+        </nav>
+    </header>
+    <main class="search-page container">
+        <div class="section-heading">
+            <div>
+                <div class="eyebrow">Информация сайта</div>
+                <h1>Результаты поиска</h1>
+            </div>
+        </div>
+        <form action="/search.html" class="search-page-form" id="searchPageForm" method="get">
+            <label class="visually-hidden" for="searchQuery">Поисковый запрос</label>
+            <input id="searchQuery" name="q" placeholder="Введите слово или фразу" type="search" required
+                minlength="2" />
+            <button class="button button-primary" type="submit">Искать</button>
+        </form>
+        <p aria-live="polite" class="search-summary" id="searchSummary">Введите запрос, чтобы найти информацию на сайте.
+        </p>
+        <div class="search-results-list" id="searchResults"></div>
+        <nav aria-label="Страницы результатов поиска" class="search-pagination" id="searchPagination"></nav>
+    </main>
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <a class="brand brand-footer" href="/">
+                <span class="brand-mark">
+                    П
+                </span>
+                <span>
+                    <b>
+                        УК «ПОБЕДА»
+                    </b>
+                    <small>
+                        Управляющая компания
+                    </small>
+                </span>
+            </a>
+            <p>
+                © 2016–2026 ООО «Управляющая компания „Победа“»
+                <br />
+                <small>
+                    Новая информационная версия сайта.
+                </small>
+            </p>
+            <a href="https://www.pobeda-perm.ru/" rel="noopener" target="_blank">
+                Оригинальный сайт ↗
+            </a>
+        </div>
+    </footer>
+    <script src="/js/main.js" defer></script>
+    <script src="/js/search.js" defer></script>
+</body>
+
+</html>
