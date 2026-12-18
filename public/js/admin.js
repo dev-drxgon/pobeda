@@ -442,7 +442,13 @@ function renderMessages(messages) {
   ];
 
   messages.forEach((message) => {
+    const visit = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})$/.exec(message.visit_at || "");
+    const place = [message.address, message.apartment ? `кв. ${message.apartment}` : ""]
+      .filter(Boolean).join(", ");
     const details = [
+      message.problem ? `Проблема: ${message.problem}` : "",
+      place ? `Адрес: ${place}` : "",
+      visit ? `Приехать: ${visit[3]}.${visit[2]}.${visit[1]}, ${visit[4]}` : "",
       message.message,
       message.email,
       message.phone,
