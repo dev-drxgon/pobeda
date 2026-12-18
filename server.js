@@ -551,15 +551,50 @@ app.get("/api/houses", route("PUBLIC_HOUSES_ERROR", "Не удалось заг�
   res.json(houses);
 }));
 
+const PROBLEM_TYPES = [
+  "Сантехника, протечка",
+  "Электрика",
+  "Отопление",
+  "Лифт",
+  "Кровля, фасад, подъезд",
+  "Уборка, придомовая территория",
+  "Домофон, двери, замки",
+  "Другое"
+];
+
+const LOCAL_TIME_ZONE = "Asia/Yekaterinburg";
+
+function nowInLocalZone() {
+  return new Date().toLocaleString("sv-SE", { timeZone: LOCAL_TIME_ZONE });
+}
+
+// Изменение показа формата даты и времени
+function parseVisitAt(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})$/.exec(String(value || "").trim());
+  if (!match) return null;
+
+  const [, y, mo, d, h, mi] = match.map(Number);
+  const check = new Date(Date.UTC(y, mo - 1, d, h, mi));
+  const isRealDate =
+    check.getUTCFullYear() === y && check.getUTCMonth() === mo - 1 &&
+    check.getUTCDate() === d && check.getUTCHours() === h && check.getUTCMinutes() === mi;
+
+  return isRealDate ? `${match[1]}-${match[2]}-${match[3]} ${match[4]}:${match[5]}:00` : null;
+}
+
 app.post("/api/messages", messageLimiter, route(
   "MESSAGE_CREATE_ERROR",
   "Не удалось отправить обращение",
   async (req, res) => {
-    const { name, email, phone, message } = req.body || {};
+    const { name, email, phone, address, apartment, problem, visitAt, message } = req.body || {};
     const normalizedName = cleanText(name, 150);
     const normalizedEmail = cleanText(email, 190).toLowerCase();
     const normalizedPhone = cleanText(phone, 40);
+    const normalizedAddress = cleanText(address, 255);
+    const normalizedApartment = cleanText(apartment, 20);
+    const normalizedProblem = cleanText(problem, 100);
     const normalizedMessage = cleanText(message, 5000);
+    const visit = parseVisitAt(visitAt);
 
     if (
       normalizedName.length < 2 ||
@@ -569,16 +604,52 @@ app.post("/api/messages", messageLimiter, route(
       (normalizedPhone && normalizedPhone.length < 5)
     ) {
       return res.status(400).json({
-        message: "Заполните имя, сообщение и телефон или e-mail"
+        message: "Заполните имя, описание проблемы и телефон или e-mail"
       });
     }
 
+    if (normalizedAddress.length < 5 || !normalizedApartment) {
+      return res.status(400).json({ message: "Укажите адрес дома и номер квартиры" });
+    }
+
+    if (!PROBLEM_TYPES.includes(normalizedProblem)) {
+      return res.status(400).json({ message: "Выберите тип проблемы из списка" });
+    }
+
+    if (!visit) {
+      return res.status(400).json({ message: "Укажите дату и время, когда нужно приехать" });
+    }
+
+    if (visit < nowInLocalZone()) {
+      return res.status(400).json({ message: "Дата и время визита не могут быть в прошлом" });
+    }
+
+    // Если жилец вошёл в личный кабинет, то привязываем обращение к нему,
+    // чтобы оно появилось в его кабинете. Гость тоже может отправить обращение.
+    const user = auth.currentUser(req);
+
     await db.query(
-      "INSERT INTO messages (name, email, phone, message) VALUES (?, ?, ?, ?)",
-      [normalizedName, normalizedEmail || null, normalizedPhone || null, normalizedMessage]
+      `INSERT INTO messages
+         (user_id, name, email, phone, address, apartment, problem, visit_at, message)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        user ? user.id : null,
+        normalizedName,
+        normalizedEmail || null,
+        normalizedPhone || null,
+        normalizedAddress,
+        normalizedApartment,
+        normalizedProblem,
+        visit,
+        normalizedMessage
+      ]
     );
 
-    res.status(201).json({ message: "Обращение принято. Спасибо!" });
+    res.status(201).json({
+      message: user
+        ? "Обращение принято. Следить за статусом можно в личном кабинете."
+        : "Обращение принято. Спасибо!"
+    });
   }
 ));
 
@@ -600,6 +671,12 @@ const SQL_RESIDENT_READINGS =
 const SQL_RESIDENT_SUBSCRIPTION =
   `SELECT email_enabled, sms_enabled
    FROM subscriptions WHERE user_id = ? LIMIT 1`;
+const SQL_RESIDENT_MESSAGES =
+  `SELECT id, address, apartment, problem, message, status, created_at,
+          DATE_FORMAT(visit_at, '%Y-%m-%dT%H:%i') AS visit_at
+   FROM messages WHERE user_id = ?
+   ORDER BY created_at DESC, id DESC
+   LIMIT 100`;
 
 const DEFAULT_SUBSCRIPTION = { email_enabled: true, sms_enabled: false };
 
@@ -609,16 +686,30 @@ app.get("/api/resident/bootstrap", requireAuth, route(
   "Не удалось загрузить данные личного кабинета",
   async (req, res) => {
     const id = Number(req.user.id);
-    const [accounts, readings, subscription] = await db.query(
-      [SQL_RESIDENT_ACCOUNTS, SQL_RESIDENT_READINGS, SQL_RESIDENT_SUBSCRIPTION].join(";\n"),
-      [id, id, id]
+    const [accounts, readings, subscription, requests] = await db.query(
+      [
+        SQL_RESIDENT_ACCOUNTS,
+        SQL_RESIDENT_READINGS,
+        SQL_RESIDENT_SUBSCRIPTION,
+        SQL_RESIDENT_MESSAGES
+      ].join(";\n"),
+      [id, id, id, id]
     );
 
     res.json({
       accounts,
       readings,
-      subscription: subscription[0] || DEFAULT_SUBSCRIPTION
+      subscription: subscription[0] || DEFAULT_SUBSCRIPTION,
+      requests
     });
+  }
+));
+
+app.get("/api/resident/messages", requireAuth, route(
+  "RESIDENT_MESSAGES_ERROR",
+  "Не удалось загрузить обращения",
+  async (req, res) => {
+    res.json(await db.query(SQL_RESIDENT_MESSAGES, [req.user.id]));
   }
 ));
 
@@ -720,7 +811,8 @@ const SQL_ADMIN_DOCUMENTS =
 const SQL_ADMIN_HOUSES =
   `SELECT id, address, description, is_active FROM houses ORDER BY address`;
 const SQL_ADMIN_MESSAGES =
-  `SELECT id, name, email, phone, message, status, created_at
+  `SELECT id, name, email, phone, address, apartment, problem, message, status, created_at,
+          DATE_FORMAT(visit_at, '%Y-%m-%dT%H:%i') AS visit_at
    FROM messages ORDER BY created_at DESC LIMIT 200`;
 const SQL_ADMIN_ACCOUNTS =
   `SELECT a.id, a.account_number, a.address, a.area, u.email, u.full_name
