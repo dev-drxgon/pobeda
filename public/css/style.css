@@ -526,6 +526,7 @@ a {
 }
 
 .contact-form input,
+.contact-form select,
 .contact-form textarea {
     display: block;
     width: 100%;
@@ -1313,4 +1314,127 @@ a {
 
 .button-danger:hover {
     background: #fff0f0;
+}
+
+
+/* Кнопка входа для администрации (шапка и подвал) */
+.topline-links {
+    display: flex;
+    align-items: center;
+    gap: 18px
+}
+
+.admin-link {
+    border: 1px solid currentColor;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: bold;
+    white-space: nowrap
+}
+
+.footer-links {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-size: 12px;
+    color: #fff
+}
+
+.footer-links a:hover {
+    color: #fff;
+    opacity: .8
+}
+
+/* Форма обращения жильца */
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 14px
+}
+
+.form-row-address {
+    grid-template-columns: 1fr 120px
+}
+
+.form-hint {
+    margin: 0 0 6px;
+    font-size: 12px;
+    color: var(--muted)
+}
+
+.form-hint a {
+    color: var(--accent);
+    font-weight: bold
+}
+
+/* Обращения в личном кабинете */
+.request-list {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 10px
+}
+
+.request-card {
+    border: 1px solid var(--line);
+    padding: 14px 16px;
+    background: #fff
+}
+
+.request-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap
+}
+
+.request-card p {
+    margin: 6px 0 0;
+    font-size: 13px;
+    line-height: 1.5
+}
+
+.request-meta {
+    color: var(--muted)
+}
+
+.request-status {
+    font-size: 12px;
+    font-weight: bold;
+    padding: 2px 10px;
+    border: 1px solid var(--line);
+    white-space: nowrap
+}
+
+.request-status.is-new {
+    color: var(--accent);
+    border-color: var(--accent)
+}
+
+.request-status.is-in_progress {
+    color: #a86a00;
+    border-color: #a86a00
+}
+
+.request-status.is-closed {
+    color: #2e7d32;
+    border-color: #2e7d32
+}
+
+@media(max-width:700px) {
+
+    .form-row,
+    .form-row-address {
+        grid-template-columns: 1fr
+    }
+
+    .topline-links {
+        gap: 10px
+    }
+
+    .footer-links {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px
+    }
 }
