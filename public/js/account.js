@@ -120,6 +120,53 @@ const METER_LABELS = {
   gas: "Газ"
 };
 
+const REQUEST_STATUS_LABELS = {
+  new: "Новое",
+  in_progress: "В работе",
+  closed: "Выполнено"
+};
+
+// "2026-12-20T10:30" -> "20.12.2026, 10:30" (без пересчёта часовых поясов)
+function formatVisit(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})$/.exec(value || "");
+  return match ? `${match[3]}.${match[2]}.${match[1]}, ${match[4]}` : "";
+}
+
+function renderRequests(requests) {
+  const list = $("#requestList");
+  list.replaceChildren();
+
+  if (!requests.length) {
+    list.append(createTextElement("p", "Вы пока не отправляли обращений."));
+    return;
+  }
+
+  requests.forEach((item) => {
+    const card = document.createElement("article");
+    card.className = "request-card";
+
+    const head = document.createElement("div");
+    head.className = "request-card-head";
+    const title = createTextElement("strong", item.problem || "Обращение");
+    const status = createTextElement("span", REQUEST_STATUS_LABELS[item.status] || item.status);
+    status.className = `request-status is-${item.status}`;
+    head.append(title, status);
+
+    const place = [item.address, item.apartment ? `кв. ${item.apartment}` : ""]
+      .filter(Boolean).join(", ");
+    const visit = formatVisit(item.visit_at);
+    const meta = createTextElement("p", [
+      place,
+      visit ? `Приехать: ${visit}` : "",
+      `Отправлено: ${new Date(item.created_at).toLocaleString("ru-RU")}`
+    ].filter(Boolean).join(" · "));
+    meta.className = "request-meta";
+
+    card.append(head, meta, createTextElement("p", item.message));
+    list.append(card);
+  });
+}
+
 async function loadResidentData() {
   const accountSelect = $("#accountSelect");
   const accountsList = $("#residentAccounts");
@@ -129,7 +176,7 @@ async function loadResidentData() {
 
   try {
     // Счета, показания и подписка приходят одним запросом.
-    const { accounts, readings, subscription } = await api("/api/resident/bootstrap");
+    const { accounts, readings, subscription, requests } = await api("/api/resident/bootstrap");
     accountSelect.replaceChildren();
     accountsList.replaceChildren();
 
@@ -176,6 +223,8 @@ async function loadResidentData() {
         readingHistory.append(createTextElement("p", itemText));
       });
     }
+
+    renderRequests(requests || []);
 
     $("#subscriptionForm").elements.emailEnabled.checked = Boolean(
       subscription.email_enabled
