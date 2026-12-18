@@ -18,9 +18,14 @@
                 <span>
                     г. Пермь · Управление многоквартирными домами
                 </span>
-                <a href="#contacts">
-                    Контакты
-                </a>
+                <span class="topline-links">
+                    <a href="#contacts">
+                        Контакты
+                    </a>
+                    <a class="admin-link" href="/admin.html">
+                        Вход для администрации
+                    </a>
+                </span>
             </div>
         </div>
         <div class="container brand-row">
@@ -441,26 +446,62 @@
                     </div>
                     <form class="contact-form" id="contactForm">
                         <h3>
-                            Написать обращение
+                            Обращение жильца
                         </h3>
+                        <p class="form-hint" id="authHint">
+                            Если вы войдёте в <a href="/account.html">личный кабинет</a> до отправки,
+                            обращение появится там, и вы сможете следить за его статусом.
+                        </p>
                         <label>
                             Ваше имя
                             <input maxlength="150" name="name" required="" />
                         </label>
+                        <div class="form-row">
+                            <label>
+                                Телефон
+                                <input maxlength="40" name="phone" type="tel" />
+                            </label>
+                            <label>
+                                E-mail
+                                <input maxlength="190" name="email" type="email" />
+                            </label>
+                        </div>
+                        <div class="form-row form-row-address">
+                            <label>
+                                Адрес дома
+                                <select name="address" id="addressSelect" required="">
+                                    <option value="">Загрузка списка домов…</option>
+                                </select>
+                            </label>
+                            <label>
+                                Квартира
+                                <input maxlength="20" name="apartment" required="" />
+                            </label>
+                        </div>
                         <label>
-                            E-mail
-                            <input maxlength="190" name="email" type="email" />
+                            Тип проблемы
+                            <select name="problem" required="">
+                                <option value="">Выберите…</option>
+                                <option>Сантехника, протечка</option>
+                                <option>Электрика</option>
+                                <option>Отопление</option>
+                                <option>Лифт</option>
+                                <option>Кровля, фасад, подъезд</option>
+                                <option>Уборка, придомовая территория</option>
+                                <option>Домофон, двери, замки</option>
+                                <option>Другое</option>
+                            </select>
                         </label>
                         <label>
-                            Телефон
-                            <input maxlength="40" name="phone" type="tel" />
-                        </label>
-                        <label>
-                            Сообщение
+                            Опишите проблему
                             <textarea maxlength="4000" name="message" required="" rows="4"></textarea>
                         </label>
+                        <label>
+                            Когда нужно приехать
+                            <input name="visitAt" id="visitAt" type="datetime-local" required="" />
+                        </label>
                         <button class="button button-primary" type="submit">
-                            Отправить сообщение
+                            Отправить обращение
                         </button>
                         <p class="form-status" id="formStatus" role="status">
                         </p>
@@ -513,9 +554,14 @@
                     Новая информационная версия сайта.
                 </small>
             </p>
-            <a href="https://www.pobeda-perm.ru/" rel="noopener" target="_blank">
-                Оригинальный сайт ↗
-            </a>
+            <div class="footer-links">
+                <a class="admin-link" href="/admin.html">
+                    Вход для администрации
+                </a>
+                <a href="https://www.pobeda-perm.ru/" rel="noopener" target="_blank">
+                    Оригинальный сайт ↗
+                </a>
+            </div>
         </div>
     </footer>
     <script src="/js/main.js">
