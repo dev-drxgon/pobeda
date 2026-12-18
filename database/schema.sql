@@ -40,12 +40,19 @@ CREATE TABLE IF NOT EXISTS documents (
 
 CREATE TABLE IF NOT EXISTS messages (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT UNSIGNED NULL,          
   name VARCHAR(150) NOT NULL,
   email VARCHAR(190),
   phone VARCHAR(40),
-  message TEXT NOT NULL,
+  address VARCHAR(255) NULL,             
+  apartment VARCHAR(20) NULL,            
+  problem VARCHAR(100) NULL,             
+  visit_at DATETIME NULL,                
+  message TEXT NOT NULL,                 
   status ENUM('new','in_progress','closed') NOT NULL DEFAULT 'new',
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_messages_user (user_id, created_at),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
 );
 
 CREATE TABLE IF NOT EXISTS accounts (
