@@ -35,12 +35,59 @@ contactForm?.addEventListener("submit", async (event) => {
 
     status.textContent = data.message;
     contactForm.reset();
+    setupContactForm();
   } catch (error) {
     status.textContent = error.message === "Failed to fetch"
       ? "Сервер пока не подключён. После настройки базы данных форма заработает."
       : error.message;
   }
 });
+
+async function setupContactForm() {
+  if (!contactForm) return;
+
+  const addressSelect = document.querySelector("#addressSelect");
+  const visitAt = document.querySelector("#visitAt");
+
+  // Проверка чтобы время не ставилось в прошлом
+  if (visitAt) {
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    visitAt.min = now.toISOString().slice(0, 16);
+  }
+
+  try {
+    const response = await fetch("/api/houses");
+    const houses = await response.json();
+    if (!response.ok || !Array.isArray(houses)) throw new Error();
+
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "Выберите дом…";
+
+    addressSelect.replaceChildren(placeholder, ...houses.map((house) => {
+      const option = document.createElement("option");
+      option.value = house.address;
+      option.textContent = house.address;
+      return option;
+    }));
+  } catch (_error) {
+    addressSelect.replaceChildren(new Option("Не удалось загрузить дома — обновите страницу", ""));
+  }
+
+  // Если был вход, подставляется имя, email и подсказка скрывается
+  try {
+    const response = await fetch("/api/auth/me");
+    if (!response.ok) return;
+
+    const { user } = await response.json();
+    contactForm.elements.name.value = user.fullName || "";
+    contactForm.elements.email.value = user.email || "";
+    document.querySelector("#authHint")?.setAttribute("hidden", "");
+  } catch (_error) { /* гость — ничего не делаем */ }
+}
+
+setupContactForm();
 
 // Динамические разделы получают данные из БД через публичное API.
 async function loadFromApi(url, containerId, renderItem, emptyMessage) {
