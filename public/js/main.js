@@ -36,6 +36,7 @@ contactForm?.addEventListener("submit", async (event) => {
     status.textContent = data.message;
     contactForm.reset();
     setupContactForm();
+    contactForm.dispatchEvent(new CustomEvent("message:sent"));
   } catch (error) {
     status.textContent = error.message === "Failed to fetch"
       ? "Сервер пока не подключён. После настройки базы данных форма заработает."

@@ -98,6 +98,8 @@ async function submitAuthForm(form, endpoint, statusSelector) {
       renderAccountInfo(data.user);
 
       if (data.user.role === "resident") {
+        // Вход без перезагрузки: подставляем имя и e-mail в форму обращения
+        setupContactForm();
         await loadResidentData();
       }
     }
@@ -164,6 +166,18 @@ function renderRequests(requests) {
 
     card.append(head, meta, createTextElement("p", item.message));
     list.append(card);
+  });
+}
+
+function setActiveTab(tabId) {
+  document.querySelectorAll("[data-account-panel]").forEach((panel) => {
+    panel.hidden = panel.id !== tabId;
+  });
+
+  document.querySelectorAll("[data-tab-target]").forEach((button) => {
+    const isActive = button.dataset.tabTarget === tabId;
+    button.classList.toggle("is-active", isActive);
+    button.setAttribute("aria-current", isActive ? "page" : "false");
   });
 }
 
@@ -263,11 +277,11 @@ $("#readingForm").addEventListener("submit", async (event) => {
       body: JSON.stringify(formData)
     });
 
-    $("#residentMessage").textContent = result.message;
+    setFormStatus("#readingStatus", result.message);
     form.reset();
     await loadResidentData();
   } catch (error) {
-    $("#residentMessage").textContent = error.message;
+    setFormStatus("#readingStatus", error.message);
   }
 });
 
@@ -285,9 +299,22 @@ $("#subscriptionForm").addEventListener("submit", async (event) => {
       })
     });
 
-    $("#residentMessage").textContent = result.message;
+    setFormStatus("#subscriptionStatus", result.message);
   } catch (error) {
-    $("#residentMessage").textContent = error.message;
+    setFormStatus("#subscriptionStatus", error.message);
+  }
+});
+
+document.querySelectorAll("[data-tab-target]").forEach((button) => {
+  button.addEventListener("click", () => setActiveTab(button.dataset.tabTarget));
+});
+
+// Только список обращений, чтобы не сбросить несохранённые поля на других вкладках
+$("#contactForm").addEventListener("message:sent", async () => {
+  try {
+    renderRequests(await api("/api/resident/messages"));
+  } catch (error) {
+    setFormStatus("#formStatus", `Обращение отправлено, но список не обновился: ${error.message}`);
   }
 });
 
