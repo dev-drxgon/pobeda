@@ -959,6 +959,10 @@ a {
     margin-left: auto;
 }
 
+.resident-panel {
+    min-width: 0;
+}
+
 .resident-panel h3 {
     margin-top: 26px;
 }
